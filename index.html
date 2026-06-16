@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Letter for Martin</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #fff;
+            background-image: 
+                radial-gradient(circle at 20% 20%, #ffd1dc 15px, transparent 16px),
+                radial-gradient(circle at 75% 15%, #add8e6 12px, transparent 13px),
+                radial-gradient(circle at 10% 75%, #add8e6 14px, transparent 15px),
+                radial-gradient(circle at 90% 80%, #98fb98 12px, transparent 13px),
+                radial-gradient(circle at 45% 85%, #ffffe0 16px, transparent 17px),
+                radial-gradient(circle at 85% 35%, #ffffe0 11px, transparent 12px),
+                radial-gradient(circle at 30% 65%, #ffd1dc 13px, transparent 14px);
+            background-size: 400px 400px;
+            font-family: 'Poppins', 'Comic Sans MS', cursive;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            perspective: 1500px;
+            padding: 20px;
+        }
+
+        #bgMusic {
+            display: none;
+        }
+
+        /* 🏷️ FIXED RESIZABLE HEADER CONTAINER */
+        .header-container {
+            margin-bottom: clamp(15px, 4vh, 40px);
+            text-align: center;
+            z-index: 5;
+            width: 100%;
+            max-width: 600px;
+            padding: 0 10px;
+        }
+
+        #typing-text {
+            color: #000;
+            font-weight: bold;
+            font-size: clamp(1.4rem, 6vw, 2.6rem); 
+            line-height: 1.3;
+            text-align: center;
+            margin: 0 auto;
+            display: block;
+            letter-spacing: 0.05em;
+            word-wrap: break-word;
+            opacity: 0;
+            animation: fadeInText 1.5s ease-out forwards;
+        }
+
+        #click-prompt {
+            color: #555;
+            font-weight: bold;
+            font-size: clamp(0.85rem, 3.5vw, 1.3rem);
+            opacity: 0;
+            margin-top: 12px;
+            letter-spacing: 0.1em;
+            animation: fadeInPrompt 1s ease-out 1.5s forwards;
+        }
+
+        /* 🎈 BACKGROUND FLOATS */
+        .floating-emoji {
+            position: absolute;
+            bottom: -60px;
+            font-size: clamp(1.2rem, 5vw, 2.5rem); 
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUp 8s linear infinite;
+            transition: opacity 1s ease;
+        }
+
+        .fade-background-elements {
+            opacity: 0 !important;
+        }
+
+        /* ✉️ RESIZABLE ENVELOPE DESIGN (WATERCOLOR/TEXTURED ART STYLE) */
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            width: 100%;
+            max-width: 420px; 
+            min-width: 260px; 
+            aspect-ratio: 3 / 2; 
+            transform-style: preserve-3d;
+            transition: transform 0.4s ease, opacity 0.5s ease;
+            z-index: 10;
+        }
+
+        .envelope-wrapper.fade-out {
+            transform: scale(0.8) translateY(40px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Base Envelope Shadow and Soft Watercolor Texture Foundation */
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: #e6d8b8; 
+            background-image: linear-gradient(135deg, #eee3ca 0%, #decfa9 100%);
+            border-radius: 18px; 
+            box-shadow: 0 20px 45px rgba(165, 140, 100, 0.25), 0 5px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        /* 💌 ENVELOPE INTERIOR BACKGROUND CARD (Glimpse visible when open) */
+        .envelope-inner-pattern {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            right: 6px;
+            bottom: 6px;
+            background-color: #f7e6e9;
+            background-image: 
+                radial-gradient(#ffb6c1 20%, transparent 20%),
+                radial-gradient(#ffb6c1 20%, transparent 20%);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+            border-radius: 12px;
+            opacity: 0.8;
+            z-index: 2;
+        }
+
+        /* HIGHLY DETAILED SIMULATED SHADOW OVERLAY FLAPS */
+        .flap-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: calc(52% * 1.03) 50% 0 50%;
+            border-color: #ede2c5 transparent transparent transparent; 
+            filter: drop-shadow(0 4px 5px rgba(110, 90, 60, 0.15));
+            transform-origin: top;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 6; 
+        }
+
+        .flap-left {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 50% 0 50% 53%;
+            border-color: transparent transparent transparent #e6d7b5;
+            filter: drop-shadow(3px 0 4px rgba(110, 90, 60, 0.08));
+            z-index: 4;
+        }
+
+        .flap-right {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 50% 53% 50% 0;
+            border-color: transparent #e6d7b5 transparent transparent;
+            filter: drop-shadow(-3px 0 4px rgba(110, 90, 60, 0.08));
+            z-index: 4;
+        }
+
+        .flap-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 0 50% 54% 50%;
+            border-color: transparent transparent #dfd0ab transparent;
+            filter: drop-shadow(0 -4px 6px rgba(110, 90, 60, 0.12));
+            z-index: 5;
+        }
+
+        /* ⭐ GOLDEN STAR STICKER SEAL DESIGN */
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -42%) scale(1);
+            width: clamp(55px, 16%, 70px);
+            aspect-ratio: 1 / 1;
+            background: #ffdb66;
+            background-image: linear-gradient(135deg, #ffe79a 0%, #f3be43 100%);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+            z-index: 7;
+            transition: opacity 0.3s ease, transform 0.4s ease;
+        }
+
+        /* 📜 CARD MODAL INTERACTION */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            pointer-events: none; 
+            padding: 20px;
+        }
+
+        .letter-paper {
+            width: min(500px, 95vw);
+            max-height: min(540px, 85vh); 
+            background: #eedcb9; 
+            background-image: 
+                radial-gradient(circle at left, transparent 8px, #eedcb9 9px),
+                radial-gradient(circle at right, transparent 8px, #eedcb9 9px);
+            border: 12px solid #eedcb9;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.25);
+            border-radius: 4px;
+            transform: scale(0.6);
+            opacity: 0;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.2), opacity 0.4s ease;
+            padding: 25px 20px 65px 20px; 
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .modal-overlay.active {
+            pointer-events: auto;
+        }
+
+        .modal-overlay.active .letter-paper {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .card-scroll-area {
+            overflow-y: auto;
+            width: 100%;
+            padding-right: 4px;
+        }
+
+        .card-content h1 {
+            color: #000;
+            font-size: clamp(1.1rem, 4.5vw, 1.4rem);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .card-content p {
+            color: #111;
+            line-height: 1.6;
+            font-size: clamp(0.9rem, 3.8vw, 1.1rem);
+            text-align: center;
+            font-family: sans-serif;
+        }
+
+        .card-signature {
+            text-align: left;
+            color: #111;
+            font-size: clamp(1rem, 4vw, 1.2rem);
+            margin-top: 20px;
+        }
+
+        .next-link {
+            position: absolute;
+            bottom: 15px;
+            right: 25px;
+            color: #000;
+            font-weight: bold;
+            font-size: clamp(1.3rem, 5vw, 1.6rem);
+            text-decoration: none;
+            letter-spacing: 1px;
+            padding: 10px; 
+            display: inline-block;
+        }
+
+        .next-link:hover {
+            opacity: 0.7;
+        }
+
+        /* 🔓 ENGINE TRANSITION MAPS */
+        .envelope-wrapper.opened .flap-top {
+            transform: rotateX(180deg);
+            z-index: 1; 
+        }
+
+        .envelope-wrapper.opened .wax-seal {
+            transform: translate(-50%, -42%) scale(0) rotate(140deg);
+            opacity: 0;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: fly 1.2s ease-out forwards;
+            pointer-events: none;
+            z-index: 150;
+        }
+
+        /* KEYFRAMES */
+        @keyframes fadeInText {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInPrompt {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% {
+                transform: translateY(-115vh) translateX(var(--sway)) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        @keyframes fly {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; }
+        }
+    </style>
+</head>
+<body onclick="initAudioFallback()">
+
+    <audio id="bgMusic" loop preload="auto">
+        <source src="HAPPYBIRTHDAY.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="emojiContainer"></div>
+
+    <div class="header-container">
+        <h1 id="typing-text">HAPPY 22TH BIRTHDAY MARTIN</h1>
+        <p id="click-prompt">...CLICK TO OPEN...</p>
+    </div>
+
+    <div class="envelope-wrapper" id="giftWrapper" onclick="revealCard(event)">
+        <div class="flap-top"></div>
+        <div class="wax-seal"></div>
+        <div class="envelope">
+            <div class="envelope-inner-pattern"></div>
+            <div class="flap-left"></div>
+            <div class="flap-right"></div>
+            <div class="flap-bottom"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="letter-paper" id="giftCard">
+            <div class="card-scroll-area">
+                <div class="card-content">
+                    <h1>HAPPY BIRTHDAY BOI</h1>
+                    <p>Wishing you a great day filled with happiness, good vibes, and sa mga taong nag pa happy sayo. May this year of your life bring you success in your studies or life, and more opportunities coming your way. Enjoy your special day you deserve it! Amen</p>
+                    <div class="card-signature">Sean</div>
+                </div>
+            </div>
+            <a href="pics.html" class="next-link">NEXT</a>
+        </div>
+    </div>
+
+    <script>
+        const music = document.getElementById('bgMusic');
+        let audioActivated = false;
+
+        // Universal interaction hook wakes up audio engines safely 
+        function initAudioFallback() {
+            if (!audioActivated) {
+                music.volume = 0.7;
+                music.play().then(() => {
+                    audioActivated = true;
+                }).catch(err => {
+                    console.log("Audio waiting for core wrapper node execution trigger.");
+                });
+            }
+        }
+
+        window.addEventListener('load', () => {
+            generateFloatingEmojis();
+        });
+
+        function generateFloatingEmojis() {
+            const container = document.getElementById('emojiContainer');
+            const emojis = ['🎈', '🎂', '🥳', '✨', '🎁'];
+            
+            setInterval(() => {
+                if(document.getElementById('modalOverlay').classList.contains('active')) return;
+
+                const emojiElement = document.createElement('div');
+                emojiElement.classList.add('floating-emoji');
+                emojiElement.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                
+                const leftPos = Math.random() * 100;
+                const swayRange = (Math.random() - 0.5) * 60 + 'px';
+                const rotation = (Math.random() - 0.5) * 45 + 'deg';
+                const scaleValue = 0.5 + Math.random() * 0.6;
+                const speed = 6 + Math.random() * 5;
+
+                emojiElement.style.left = leftPos + '%';
+                emojiElement.style.scale = scaleValue;
+                emojiElement.style.animationDuration = speed + 's';
+                emojiElement.style.setProperty('--sway', swayRange);
+                emojiElement.style.setProperty('--rot', rotation);
+
+                container.appendChild(emojiElement);
+
+                setTimeout(() => { emojiElement.remove(); }, speed * 1000);
+            }, 600);
+        }
+
+        function revealCard(event) {
+            // Stops main screen container overlay conflict execution 
+            event.stopPropagation(); 
+            
+            const wrapper = document.getElementById('giftWrapper');
+            const overlay = document.getElementById('modalOverlay');
+            const prompt = document.getElementById('click-prompt');
+
+            // Hard core fall-through backup play trigger
+            music.volume = 0.7;
+            music.play().catch(e => console.log("Audio safety lockout active"));
+            
+            if (wrapper.classList.contains('opened')) return;
+            
+            prompt.style.opacity = '0';
+            wrapper.classList.add('opened');
+            createConfetti(wrapper);
+
+            const floats = document.querySelectorAll('.floating-emoji');
+            floats.forEach(el => el.classList.add('fade-background-elements'));
+
+            setTimeout(() => {
+                wrapper.classList.add('fade-out');
+                overlay.classList.add('active');
+            }, 500);
+        }
+
+        function createConfetti(source) {
+            const colors = ['#ffd1dc', '#add8e6', '#98fb98', '#ffffe0', '#ff477e'];
+            const sourceRect = source.getBoundingClientRect();
+            const centerX = sourceRect.left + sourceRect.width / 2;
+            const centerY = sourceRect.top + sourceRect.height / 3; 
+            
+            for (let i = 0; i < 45; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                const x = (Math.random() - 0.5) * 400 + 'px';
+                const y = (Math.random() - 0.8) * 350 + 'px'; 
+                const r = Math.random() * 720 + 'deg';
+                
+                confetti.style.setProperty('--x', x);
+                confetti.style.setProperty('--y', y);
+                confetti.style.setProperty('--r', r);
+                
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = centerX + 'px';
+                confetti.style.top = centerY + 'px';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0%';
+                
+                document.body.appendChild(confetti);
+                setTimeout(() => { confetti.remove(); }, 1200);
+            }
+        }
+    </script>
+</body>
+</html>

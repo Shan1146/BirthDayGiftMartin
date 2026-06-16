@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday - A Wall of Memories</title>
+    <style>
+        /* --- Google Fonts --- */
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght=700&family=Montserrat:wght=300;500&display=swap');
+
+        /* --- Global Reset & Fluid Typography --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: clamp(12px, 1vw + 8px, 18px);
+        }
+
+        body {
+            background-color: #fbf6f0; 
+            color: #4a3e3d;
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* --- Welcoming Autoplay Unlock Screen --- */
+        .welcome-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #fbf6f0;
+            background: linear-gradient(135deg, #ffeef2 0%, #fbf6f0 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), transform 0.8s ease;
+        }
+
+        .welcome-overlay.fade-out {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.02);
+        }
+
+        .welcome-title {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(3rem, 10vw, 5.5rem);
+            color: #d4a373;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.03);
+        }
+
+        .welcome-text {
+            font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+            color: #a98467;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .enter-btn {
+            font-family: 'Montserrat', sans-serif;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: white;
+            background-color: #d4a373;
+            padding: 16px 45px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(212, 163, 115, 0.4);
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+        }
+
+        .enter-btn:hover {
+            background-color: #bc8a5f;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(212, 163, 115, 0.5);
+        }
+
+        .enter-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* --- Responsive Header --- */
+        header {
+            text-align: center;
+            padding: 10vh 5vw 6vh 5vw;
+            background: linear-gradient(to bottom, #ffeef2, #fbf6f0);
+        }
+
+        h1 {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            color: #d4a373;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .subtitle {
+            font-size: clamp(0.8rem, 2vw, 1.2rem);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #a98467;
+            font-weight: 500;
+        }
+
+        /* --- Clean Uniform Grid --- */
+        .memory-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        /* --- Standardized Uniform Cards --- */
+        .memory-card {
+            background: white;
+            padding: 15px 15px 20px 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+            border-radius: 4px;
+            transition: transform 0.3s ease;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            height: 100%;
+        }
+
+        .memory-card:hover {
+            transform: scale(1.04) rotate(1deg);
+            z-index: 10;
+        }
+
+        /* --- Standard 4:3 Aspect Ratio Image Frame --- */
+        .img-wrapper {
+            width: 100%;
+            aspect-ratio: 4 / 3; 
+            overflow: hidden;
+            border-radius: 2px;
+            position: relative;
+            background-color: #f3ebe1; 
+        }
+
+        .memory-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            display: block;
+        }
+
+        /* --- Responsive Captions --- */
+        .memory-caption {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+            text-align: center;
+            margin-top: 15px;
+            color: #60514f;
+            word-wrap: break-word;
+        }
+
+        /* --- Decorative Ribbon --- */
+        .ribbon {
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 15px;
+            background-color: rgba(212, 163, 115, 0.25);
+            border-radius: 2px;
+            z-index: 2;
+        }
+
+        footer {
+            text-align: center;
+            padding: 10vh 5vw;
+            font-family: 'Caveat', cursive;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            color: #d4a373;
+            background: linear-gradient(to top, #ffeef2, #fbf6f0);
+        }
+
+        /* --- Fullscreen Lightbox Overlay --- */
+        .lightbox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(26, 21, 21, 0.95);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 85vh;
+            border-radius: 6px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transform: scale(0.9);
+            transition: transform 0.4s ease;
+            object-fit: contain;
+        }
+
+        .lightbox.active .lightbox-content {
+            transform: scale(1);
+        }
+
+        /* Close Button */
+        .lightbox-close {
+            position: absolute;
+            top: 25px;
+            right: 35px;
+            color: #fbf6f0;
+            font-size: 40px;
+            font-weight: 300;
+            cursor: pointer;
+            transition: color 0.2s ease, transform 0.2s ease;
+            user-select: none;
+        }
+
+        .lightbox-close:hover {
+            color: #d4a373;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="welcome-overlay" id="welcomeOverlay">
+        <h2 class="welcome-title">Happy Birthday MARTIN!</h2>
+        <p class="welcome-text">A wall made of beautiful memories in my IPHONE</p>
+        <button class="enter-btn" id="enterBtn">Open Memories ✨</button>
+    </div>
+
+    <audio id="birthdayAudio" loop>
+        <source src="photograph (piano instrumental) [wpNX-bvzpdU].mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <header>
+        <h1>Happy Birthday!</h1>
+        <p class="subtitle">A beautiful journey of favorite moments</p>
+    </header>
+
+   <main class="memory-container" id="memoryContainer">
+
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="3.jpg" alt="Memory 1"></div><div class="memory-caption">The best day ever ✨</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="2.jpg" alt="Memory 2"></div><div class="memory-caption">Laughing so hard</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="1.jpg" alt="Memory 3"></div><div class="memory-caption">Remember this gorgeous sunset? 💖</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="4.jpg" alt="Memory 4"></div><div class="memory-caption">Summer adventures ☀️</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="5.jpg" alt="Memory 5"></div><div class="memory-caption">Pure joy</div></div>
+
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="6.jpg" alt="Memory 6"></div><div class="memory-caption">Making wishes 🎂</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="7.jpg" alt="Memory 7"></div><div class="memory-caption">Late night talks</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="8.jpg" alt="Memory 8"></div><div class="memory-caption">On top of the world</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="9.jpg" alt="Memory 9"></div><div class="memory-caption">So incredibly thankful for everything</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="10.jpg" alt="Memory 10"></div><div class="memory-caption">Silly faces 🤪</div></div>
+
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="11.jpg" alt="Memory 11"></div><div class="memory-caption">Road trips 🚗</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="12.jpg" alt="Memory 12"></div><div class="memory-caption">Forever grateful for you</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="13.jpg" alt="Memory 13"></div><div class="memory-caption">Cozy moments</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="14.jpg" alt="Memory 14"></div><div class="memory-caption">Coffee dates ☕</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="15.jpg" alt="Memory 15"></div><div class="memory-caption">Dressed up nicely</div></div>
+
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="16.jpg" alt="Memory 16"></div><div class="memory-caption">Unforgettable night</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="17.jpg" alt="Memory 17"></div><div class="memory-caption">That time we got completely lost!</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="18.jpg" alt="Memory 18"></div><div class="memory-caption">Just because 🥰</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="19.jpg" alt="Memory 19"></div><div class="memory-caption">Celebrating life</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="20.jpg" alt="Memory 20"></div><div class="memory-caption">Warm smiles</div></div>
+
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="21.jpg" alt="Memory 21"></div><div class="memory-caption">Golden hour 🌤️</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="22.jpg" alt="Memory 22"></div><div class="memory-caption">The great outdoors</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="23.jpg" alt="Memory 23"></div><div class="memory-caption">Another year older, another year wiser</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="24.jpg" alt="Memory 24"></div><div class="memory-caption">Cheers to you! 🥂</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="25.jpg" alt="Memory 25"></div><div class="memory-caption">Throwback!</div></div>
+
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="26.jpg" alt="Memory 26"></div><div class="memory-caption">Every single day is a gift</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="27.jpg" alt="Memory 27"></div><div class="memory-caption">Captured moments</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="28.jpg" alt="Memory 28"></div><div class="memory-caption">The countdown begins</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="29.jpg" alt="Memory 29"></div><div class="memory-caption">Side by side</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="30.jpg" alt="Memory 30"></div><div class="memory-caption">Sweet treats & celebration</div></div>
+
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="31.jpg" alt="Memory 31"></div><div class="memory-caption">Through thick and thin 🤝</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="32.jpg" alt="Memory 32"></div><div class="memory-caption">Dancing like nobody's watching</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="33.jpg" alt="Memory 33"></div><div class="memory-caption">The best is yet to come</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="34.jpg" alt="Memory 34"></div><div class="memory-caption">Perfect little snapshot</div></div>
+<div class="memory-card"><div class="ribbon"></div><div class="img-wrapper"><img src="35.jpg" alt="Memory 35"></div><div class="memory-caption">To many more memories... ❤️</div></div>
+
+</main>
+
+    <footer>
+        Here's to celebrating you today and always!
+    </footer>
+
+    <div class="lightbox" id="lightbox">
+        <span class="lightbox-close" id="lightboxClose">&times;</span>
+        <img class="lightbox-content" id="lightboxImg" src="" alt="Enlarged view">
+    </div>
+
+    <script>
+        const scrollSpeed = 1; 
+        let scrollInterval;
+        let isLightboxOpen = false;
+        let isScrollerStarted = false;
+        
+        const bgAudio = document.getElementById('birthdayAudio');
+        const welcomeOverlay = document.getElementById('welcomeOverlay');
+        const enterBtn = document.getElementById('enterBtn');
+
+        // Function to explicitly force play music
+        function playMusic() {
+            if (bgAudio.paused) {
+                bgAudio.play().catch(error => {
+                    console.log("Audio playback delayed or prevented:", error);
+                });
+            }
+        }
+
+        // Handle Splash Overlay Button Click
+        enterBtn.addEventListener('click', () => {
+            // 1. Instantly fire music (Authorized because it follows a real user click)
+            playMusic();
+            
+            // 2. Hide overlay smoothly
+            welcomeOverlay.classList.add('fade-out');
+            
+            // 3. Kick off wall scrolling mechanics
+            isScrollerStarted = true;
+            startScrolling();
+        });
+
+        function autoScroll() {
+            if (isLightboxOpen || !isScrollerStarted) return; 
+            window.scrollBy(0, scrollSpeed);
+            
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 2) {
+                window.scrollTo({ top: 0, behavior: 'instant' }); 
+            }
+        }
+
+        function startScrolling() {
+            if (!isLightboxOpen && isScrollerStarted) {
+                clearInterval(scrollInterval);
+                scrollInterval = setInterval(autoScroll, 16); 
+            }
+        }
+
+        function stopScrolling() {
+            clearInterval(scrollInterval);
+        }
+
+        // Manual scroll safety pause + audio backup triggers
+        let userScrollTimeout;
+        window.addEventListener('wheel', () => {
+            playMusic(); 
+            stopScrolling();
+            clearTimeout(userScrollTimeout);
+            userScrollTimeout = setTimeout(startScrolling, 2000); 
+        });
+
+        window.addEventListener('touchstart', () => {
+            playMusic(); 
+            stopScrolling();
+            clearTimeout(userScrollTimeout);
+        });
+        window.addEventListener('touchend', () => {
+            userScrollTimeout = setTimeout(startScrolling, 2000);
+        });
+
+        /* --- Lightbox Logic --- */
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxClose = document.getElementById('lightboxClose');
+        const cards = document.querySelectorAll('.memory-card');
+
+        // Open Lightbox
+        cards.forEach(card => {
+            card.addEventListener('click', () => {
+                playMusic(); 
+                const img = card.querySelector('img');
+                if (img) {
+                    lightboxImg.src = img.src;
+                    lightboxImg.alt = img.alt;
+                    lightbox.classList.add('active');
+                    isLightboxOpen = true;
+                    stopScrolling(); 
+                }
+            });
+        });
+
+        // Close Lightbox Function
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            isLightboxOpen = false;
+            setTimeout(() => { lightboxImg.src = ""; }, 400); 
+            startScrolling(); 
+        }
+
+        // Close Event Listeners
+        lightboxClose.addEventListener('click', closeLightbox);
+        
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isLightboxOpen) {
+                closeLightbox();
+            }
+        });
+    </script>
+</body>
+</html>
